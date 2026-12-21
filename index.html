@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
-    <meta name="theme-color" content="#0d9488" />
+    <meta name="theme-color" content="#18181b" />
     
     <!-- Core SEO Meta Tags -->
     <title>Newtons Ai - AI Clinical OPD Reasoning Assistant for Doctors</title>
@@ -75,17 +75,34 @@
         ]
       }
     </script>
-    <script type="module" crossorigin src="/assets/index-DLwDMlTd.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-CS5zDl8G.css">
+    <script type="module" crossorigin src="/assets/index-BCVJuaGn.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CrXt2nHy.css">
   </head>
   <body>
     <div id="root"></div>
     <script>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js')
-            .then((reg) => console.log('PWA Service Worker registered successfully:', reg.scope))
-            .catch((err) => console.error('PWA Service Worker registration failed:', err));
+          const host = window.location.hostname;
+          const isDevOrPreview =
+            host === 'localhost' ||
+            host === '127.0.0.1' ||
+            host.endsWith('.run.app');
+
+          if (isDevOrPreview) {
+            navigator.serviceWorker.getRegistrations()
+              .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+              .catch(() => {});
+            if ('caches' in window) {
+              caches.keys()
+                .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+                .catch(() => {});
+            }
+          } else {
+            navigator.serviceWorker.register('/sw.js')
+              .then((reg) => console.log('PWA Service Worker registered successfully:', reg.scope))
+              .catch((err) => console.error('PWA Service Worker registration failed:', err));
+          }
         });
       }
     </script>

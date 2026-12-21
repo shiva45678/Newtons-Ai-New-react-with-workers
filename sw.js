@@ -1,7 +1,5 @@
-const CACHE_NAME = 'newtons-ai-cache-v1';
+const CACHE_NAME = 'newtons-ai-cache-v2';
 const ASSETS_TO_CACHE = [
-  '/',
-  '/index.html',
   '/logo.png',
   '/manifest.json'
 ];
@@ -29,53 +27,64 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+
   const url = new URL(event.request.url);
 
-  // Bypass caching for APIs, authentication, hot reload and external services
+  // Only handle same-origin requests; never intercept APIs, Firebase, Vite dev modules, or HMR
   if (
-    url.pathname.startsWith('/api') || 
-    url.hostname.includes('firebase') || 
-    url.hostname.includes('googleapis') ||
+    url.origin !== self.location.origin ||
+    url.pathname.startsWith('/api') ||
+    url.pathname.startsWith('/src/') ||
+    url.pathname.startsWith('/node_modules/') ||
+    url.pathname.startsWith('/@') ||
     url.pathname.includes('__vite_ping') ||
-    event.request.method !== 'GET'
+    url.hostname.includes('firebase') ||
+    url.hostname.includes('googleapis')
   ) {
     return;
   }
 
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        // Fetch a fresh copy in the background and update cache
-        fetch(event.request)
-          .then((networkResponse) => {
-            if (networkResponse.status === 200) {
-              caches.open(CACHE_NAME).then((cache) => {
-                cache.put(event.request, networkResponse);
-              });
-            }
-          })
-          .catch(() => {});
-        return cachedResponse;
-      }
+  // Always use network-first for navigation and JS/CSS bundles to prevent stale-bundle white screens
+  const isDocumentOrCode =
+    event.request.mode === 'navigate' ||
+    url.pathname === '/' ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.css');
 
-      return fetch(event.request)
+  if (isDocumentOrCode) {
+    event.respondWith(
+      fetch(event.request)
         .then((networkResponse) => {
-          if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== 'basic') {
-            return networkResponse;
+          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+            const responseToCache = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseToCache);
+            });
           }
-
-          const responseToCache = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseToCache);
-          });
-
           return networkResponse;
         })
-        .catch(() => {
-          if (event.request.mode === 'navigate') {
-            return caches.match('/');
+        .catch(() => caches.match(event.request).then((cached) => cached || Response.error()))
+    );
+    return;
+  }
+
+  // Cache-first only for static media/icons/manifest
+  event.respondWith(
+    caches.match(event.request).then((cachedResponse) => {
+      if (cachedResponse) return cachedResponse;
+      return fetch(event.request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+            const responseToCache = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseToCache);
+            });
           }
-        });
+          return networkResponse;
+        })
+        .catch(() => Response.error());
     })
   );
 });
