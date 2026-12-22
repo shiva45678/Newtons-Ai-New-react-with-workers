@@ -17,7 +17,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Newtons Ai - AI Clinical OPD Assistant for Doctors" />
     <meta property="og:description" content="AI for the Doctors. Streamline chief complaints, generate structured prescriptions, and receive clinical diagnosis scoring automatically." />
-    <meta property="og:url" content="https://dr.newtons.in" />
+    <meta property="og:url" content="https://app.newtons.in" />
     <meta property="og:site_name" content="Newtons Ai" />
     <meta property="og:image" content="/logo.png" />
     <meta property="og:image:width" content="512" />
@@ -35,6 +35,10 @@
     <meta name="llms-agent-indexing" content="allowed" />
     <meta name="application-name" content="Newtons Ai" />
 
+    <!-- Preconnect to Edge LLM Proxy to save TLS handshake latency on first message -->
+    <link rel="dns-prefetch" href="https://llmapi.newtons.in" />
+    <link rel="preconnect" href="https://llmapi.newtons.in" crossorigin />
+
     <!-- PWA Elements -->
     <link rel="manifest" href="/manifest.json" />
     <link rel="icon" type="image/png" href="/logo.png" />
@@ -47,8 +51,8 @@
         "@graph": [
           {
             "@type": "WebApplication",
-            "@id": "https://dr.newtons.in/#webapp",
-            "url": "https://dr.newtons.in",
+            "@id": "https://app.newtons.in/#webapp",
+            "url": "https://app.newtons.in",
             "name": "Newtons Ai",
             "description": "AI for the Doctors - OPD Assistant with clinical diagnosis scoring and structured treatment plans.",
             "applicationCategory": "MedicalApplication",
@@ -58,25 +62,25 @@
               "@type": "Organization",
               "name": "Newtons"
             },
-            "screenshot": "https://dr.newtons.in/logo.png"
+            "screenshot": "https://app.newtons.in/logo.png"
           },
           {
             "@type": "MedicalWebPage",
-            "@id": "https://dr.newtons.in/#webpage",
-            "url": "https://dr.newtons.in",
+            "@id": "https://app.newtons.in/#webpage",
+            "url": "https://app.newtons.in",
             "name": "Newtons Ai: AI Clinical Decision & OPD Assistant",
             "description": "Clinical reasoning assistant for physicians and medical professionals. Instant differential diagnosis, risk assessments, and clinical scores.",
             "isPartOf": {
               "@type": "WebSite",
               "name": "Newtons",
-              "url": "https://dr.newtons.in"
+              "url": "https://app.newtons.in"
             }
           }
         ]
       }
     </script>
-    <script type="module" crossorigin src="/assets/index-BCVJuaGn.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-CrXt2nHy.css">
+    <script type="module" crossorigin src="/assets/index-DFmjHJnV.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Bw0Xt0W7.css">
   </head>
   <body>
     <div id="root"></div>
